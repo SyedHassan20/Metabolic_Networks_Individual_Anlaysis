@@ -1,4 +1,4 @@
-# Reproduce the BMI 206 report
+# Metabolic Networks Individual Analysis
 
 The published supplementary workbook in `data/` contains the five reaction adjacency matrices. The scripts use paths relative to their own location.
 
