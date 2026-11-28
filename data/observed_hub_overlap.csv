@@ -1,0 +1,6 @@
+Model,Organism,Reactions,Total cutoff,Distinct cutoff,Total hubs,Distinct hubs,Shared hubs,Overlap
+iJO1366,E. coli,1251,55,44,64,63,54,0.84375
+iYO844,B. subtilis,748,86,65,38,38,37,0.9736842105263158
+iAF987,G. metallireducens,900,76,59,45,45,39,0.8666666666666667
+iYL1228,K. pneumoniae,1137,54,44,58,69,46,0.7931034482758621
+iMM904,S. cerevisiae,881,106,73,45,46,37,0.8222222222222222
