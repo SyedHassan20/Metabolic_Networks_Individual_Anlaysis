@@ -45,33 +45,42 @@ def make_figure(observed, tests, shuffled):
     Returns:
         Matplotlib figure containing panels A through F.
     """
+    plt.rcParams.update({"font.size": 12, "axes.titlesize": 15, "axes.labelsize": 13})
     fig, axes = plt.subplots(2, 3, figsize=(16, 9), layout="constrained")
     # Convert fractions to percentages so both parts use the same overlap units.
-    short_names = observed["Organism"].replace({"G. metallireducens": "G. metall."})
+    names = observed["Organism"]
     ax = axes.flat[0]
-    bars = ax.bar(short_names, observed["Overlap"] * 100, color="#00665F")
+    bars = ax.bar(names, observed["Overlap"] * 100, color="#00665F")
     ax.bar_label(bars, fmt="%.1f%%", padding=3)
     ax.set(title="Observed hub overlap", ylabel="Total-degree hubs retained (%)",
            ylim=(0, 112))
-    ax.tick_params(axis="x", labelrotation=35)
+    ax.tick_params(axis="x", labelrotation=28)
 
     # Common bins and limits make the five shuffled distributions comparable.
-    bins = np.linspace(0, 100, 31)
+    lowest_overlap = min(observed["Overlap"].min(), shuffled.min().min())
+    lower = min(75, 5 * np.floor(100 * lowest_overlap / 5))
+    bins = np.arange(lower, 101, 1)
     for ax, model in zip(list(axes.flat)[1:], observed.index):
         ax.hist(shuffled[model] * 100, bins=bins, color="#00665F", alpha=0.75,
                 label="Random reciprocal assignments")
         ax.axvline(observed.loc[model, "Overlap"] * 100, color="#A13638",
                    linewidth=2, label="Observed overlap")
         ax.set(title=observed.loc[model, "Organism"], xlabel="Hub overlap (%)",
-               ylabel="Number of permutations", xlim=(0, 100))
+               ylabel="Number of permutations", xlim=(lower, 100.5), xticks=np.arange(lower, 101, 5))
+        null_mean = shuffled[model].mean() * 100
+        ax.axvline(null_mean, color="#222222", linestyle="--", linewidth=1.7,
+                   label=f"Null mean: {null_mean:.1f}%")
+        ax.legend(handles=ax.lines, loc="upper left", bbox_to_anchor=(0, 0.90),
+                  fontsize=10, frameon=True, framealpha=1, edgecolor="none")
         adjusted_p = tests.loc[model, "Bonferroni p (five tests)"]
         ax.text(0.03, 0.96, f"Bonferroni-adjusted p = {adjusted_p:.4f}",
-                transform=ax.transAxes, va="top")
-    axes.flat[1].legend(loc="lower left", fontsize=8, frameon=False)
+                transform=ax.transAxes, va="top",
+                bbox={"facecolor": "white", "edgecolor": "none", "pad": 2})
+
 
     # Put panel letters outside the axes so they don't compete with titles.
     for ax, letter in zip(axes.flat, "ABCDEF"):
-        ax.text(-0.16, 1.04, letter, transform=ax.transAxes, fontsize=18,
+        ax.text(-0.16, 1.04, letter, transform=ax.transAxes, fontsize=22,
                 fontweight="bold", ha="left", va="bottom", clip_on=False)
     return fig
 

@@ -13,7 +13,7 @@ models = ["iJO1366", "iYO844", "iAF987", "iYL1228", "iMM904"]
 organisms = ["E. coli", "B. subtilis", "G. metallireducens", "K. pneumoniae", "S. cerevisiae"]
 published_counts = [(1251, 9099), (748, 6489), (900, 8049), (1137, 8084), (881, 10460)]
 hub_fraction = 0.05
-permutation_count = 1000
+permutation_count = 10_000
 random_seed = 206
 test_models = models.copy()
 
