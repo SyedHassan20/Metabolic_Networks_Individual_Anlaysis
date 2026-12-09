@@ -1,4 +1,4 @@
-# BMI 206 report
+# Reciprocal connections change which metabolic reactions qualify as hubs
 
 The published supplementary workbook in `data/` contains the five reaction adjacency matrices. The scripts use paths relative to their own location.
 
