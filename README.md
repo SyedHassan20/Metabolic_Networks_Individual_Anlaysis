@@ -1,4 +1,4 @@
-# Reproduce the BMI 206 report
+# BMI 206 report
 
 The published supplementary workbook in `data/` contains the five reaction adjacency matrices. The scripts use paths relative to their own location.
 
