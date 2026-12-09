@@ -2,7 +2,7 @@
 
 The published supplementary workbook in `data/` contains the five reaction adjacency matrices. The scripts use paths relative to their own location.
 
-From this folder, install the dependencies and run the analysis and plotting scripts:
+Install the dependencies and run the analysis and plotting scripts:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -12,4 +12,4 @@ python make_figure.py
 
 `run_analysis.py` checks the published graphs, selects hubs under both counting rules, and runs 10,000 permutations per organism. It writes the hub lists, overlaps, and p-values to CSVs in `data/`. 
 
-The saved CSVs also let you run `make_figure.py` on its own. That script saves Figure 1 as a PNG.
+The saved CSVs also let you run `make_figure.py` on its own. That script saves the figure as a PNG.
