@@ -4,7 +4,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# I keep the model order and Python workflow from the starting notebook.
 project_dir = Path(__file__).resolve().parent
 workbook = project_dir / "data" / "12859_2019_2897_MOESM2_ESM.xlsx"
 output_dir = project_dir / "data"
@@ -32,7 +31,7 @@ def read_graph(book, sheet, expected_counts):
     Raises:
         ValueError: If graph format or published counts do not match.
     """
-    # Matching IDs prevent us from assigning degrees to the wrong reactions.
+    # matching IDs prevent us from assigning degrees to the wrong reactions
     frame = pd.read_excel(book, sheet_name=sheet, index_col=0)
     ids = frame.index.astype(str).str.strip()
     columns = frame.columns.astype(str).str.strip()
@@ -46,7 +45,7 @@ def read_graph(book, sheet, expected_counts):
     return values.astype(bool), ids
 
 
-# The E. coli worksheet uses a slightly different spelling of the model ID.
+# the E. coli worksheet uses a slightly different spelling of the model ID
 graphs = {}
 reaction_ids = {}
 with pd.ExcelFile(workbook, engine="openpyxl") as book:
@@ -55,7 +54,7 @@ with pd.ExcelFile(workbook, engine="openpyxl") as book:
         sheet = next(name for name in book.sheet_names if search in name)
         graphs[model], reaction_ids[model] = read_graph(book, sheet, counts)
 
-# The paper's AACPS1 example checks the incoming/outgoing convention.
+# paper's AACPS1 example checks the incoming/outgoing convention
 position = reaction_ids["iJO1366"].get_loc("AACPS1")
 assert graphs["iJO1366"][:, position].sum() == 57
 assert graphs["iJO1366"][position].sum() == 7
@@ -88,12 +87,12 @@ def hub_overlap(total_hubs, distinct_hubs):
     return np.count_nonzero(total_hubs & distinct_hubs) / np.count_nonzero(total_hubs)
 
 
-# I check the degree identity with the three-node example before using real graphs.
+# check the degree identity with the three-node example before using real graphs
 toy = np.array([[0, 1, 0], [1, 0, 1], [0, 0, 0]], dtype=bool)
 assert (toy.sum(axis=0) + toy.sum(axis=1))[1] == 3
 assert (toy | toy.T).sum(axis=1)[1] == 2
 
-# I calculate every reaction's scores and preserve its identity in the result table.
+# calculate every reaction's scores and preserve its identity in the result table
 degree_tables = {}
 hub_masks = {}
 records = []
@@ -139,7 +138,7 @@ def shuffle_reciprocity(matrix, distinct_hubs, repetitions, seed, fraction=0.05)
     Returns:
         Arrays of shuffled overlap fractions and total-degree hub-list sizes.
     """
-    # The upper triangle counts each unordered connected pair once.
+    # the upper triangle counts each unordered connected pair once
     connected = matrix | matrix.T
     left, right = np.where(np.triu(connected, k=1))
     reciprocal_count = int(np.triu(matrix & matrix.T, k=1).sum())
@@ -155,7 +154,7 @@ def shuffle_reciprocity(matrix, distinct_hubs, repetitions, seed, fraction=0.05)
         endpoints = np.concatenate([left[selected], right[selected]])
         reciprocal = np.bincount(endpoints, minlength=len(matrix))
         total = distinct + reciprocal
-        # These checks ensure every shuffle preserves the stated null constraints.
+        # these checks ensure every shuffle preserves the stated null constraints
         assert reciprocal.sum() == 2 * reciprocal_count
         assert total.sum() == 2 * matrix.sum()
         total_hubs, cutoff = select_hubs(total, fraction)
@@ -164,12 +163,12 @@ def shuffle_reciprocity(matrix, distinct_hubs, repetitions, seed, fraction=0.05)
     return overlaps, hub_counts
 
 
-# This toy graph has two possible reciprocal assignments; both preserve the hub.
+# this toy graph has two possible reciprocal assignments; both preserve the hub
 toy_hubs, _ = select_hubs((toy | toy.T).sum(axis=1))
 toy_overlaps, _ = shuffle_reciprocity(toy, toy_hubs, 100, random_seed)
 assert np.all(toy_overlaps == 1)
 
-# I keep the lower-overlap alternative fixed for all five organisms.
+# keep the lower-overlap alternative fixed for all five organisms
 null_overlaps = {}
 records = []
 for index, model in enumerate(test_models):
@@ -196,7 +195,7 @@ for index, model in enumerate(test_models):
 tests = pd.DataFrame(records).set_index("Model")
 
 
-# I save the data behind every panel.
+# save the data behind every panel
 observed.to_csv(output_dir / "observed_hub_overlap.csv")
 tests.to_csv(output_dir / "permutation_test_summary.csv")
 for model in models:
