@@ -24,7 +24,7 @@ def load_results(data_dir):
     observed = pd.read_csv(data_dir / "observed_hub_overlap.csv", index_col="Model")
     tests = pd.read_csv(data_dir / "permutation_test_summary.csv", index_col="Model")
     shuffled = pd.read_csv(data_dir / "permuted_overlaps.csv")
-    # Match by model ID so a different CSV row order can't swap panel results.
+    # match by model ID so a different CSV row order can't swap panel results
     if set(observed.index) != set(tests.index) or set(observed.index) != set(shuffled.columns):
         raise ValueError("Model IDs must match in all three input files.")
     tests = tests.loc[observed.index]
@@ -47,7 +47,7 @@ def make_figure(observed, tests, shuffled):
     """
     plt.rcParams.update({"font.size": 12, "axes.titlesize": 15, "axes.labelsize": 13})
     fig, axes = plt.subplots(2, 3, figsize=(16, 9), layout="constrained")
-    # Convert fractions to percentages so both parts use the same overlap units.
+    # convert fractions to percentages so both parts use the same overlap units
     names = observed["Organism"]
     ax = axes.flat[0]
     bars = ax.bar(names, observed["Overlap"] * 100, color="#00665F")
@@ -56,7 +56,7 @@ def make_figure(observed, tests, shuffled):
            ylim=(0, 112))
     ax.tick_params(axis="x", labelrotation=28)
 
-    # Common bins and limits make the five shuffled distributions comparable.
+    # common bins and limits make the five shuffled distributions comparable
     lowest_overlap = min(observed["Overlap"].min(), shuffled.min().min())
     lower = min(75, 5 * np.floor(100 * lowest_overlap / 5))
     bins = np.arange(lower, 101, 1)
@@ -78,7 +78,7 @@ def make_figure(observed, tests, shuffled):
                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 2})
 
 
-    # Put panel letters outside the axes so they don't compete with titles.
+    # fixing the visualization to avoid overlaps
     for ax, letter in zip(axes.flat, "ABCDEF"):
         ax.text(-0.16, 1.04, letter, transform=ax.transAxes, fontsize=22,
                 fontweight="bold", ha="left", va="bottom", clip_on=False)
@@ -89,9 +89,7 @@ def main():
     """Load the saved results and export PNG and PDF copies of Figure 1."""
     observed, tests, shuffled = load_results(ROOT / "data")
     fig = make_figure(observed, tests, shuffled)
-    # Save next to the script so the output is easy to find from any directory.
     fig.savefig(ROOT / "individual_analysis_figure.png", dpi=300, bbox_inches="tight")
-    fig.savefig(ROOT / "individual_analysis_figure.pdf", bbox_inches="tight")
     plt.close(fig)
 
 
